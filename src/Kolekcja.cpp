@@ -1,4 +1,7 @@
 #include "Kolekcja.hpp"
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
 
 void Kolekcja::dodaj(std::unique_ptr<Pozycja> pozycja) {
     if(!pozycja) {

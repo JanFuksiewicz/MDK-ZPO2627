@@ -4,8 +4,7 @@
 #include "Pozycja.hpp"
 #include <memory>
 #include <vector>
-#include <algorithm>
-#include <stdexcept>
+#include <cstddef>
 
 class Kolekcja
 {
