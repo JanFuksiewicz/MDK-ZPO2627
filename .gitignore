@@ -1,3 +1,7 @@
 sshtoken.pub
 sshtoken
-./idea
+.idea/
+build/
+.vscode/
+task.json
+CMakeFiles/
