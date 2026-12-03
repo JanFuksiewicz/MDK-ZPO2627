@@ -5,7 +5,8 @@
 #include "Album.hpp"
 
 Album::Album(int id, const std::string& tytul, int rokWydania, const std::string& format, const std::string& autor,
-const std::string& gatunek, const std::string& wydawca) : Pozycja(id, tytul, rokWydania), format(format), autor(autor)
+const std::string& gatunek, const std::string& wydawca) : Pozycja(id, tytul, rokWydania), format(format), autor(autor), 
+gatunek(gatunek), wydawca(wydawca)
 {
     if(format != "LP" && format != "CD" && format != "Kaseta" && format != "8-Track" && format != "Digital"){
         throw std::invalid_argument("Niepoprawny format");
