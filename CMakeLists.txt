@@ -26,7 +26,8 @@ add_library(kolekcja_lib
     src/Ksiazka.cpp
     src/Film.cpp
     src/Gra.cpp
-    #src/Kolekcja.cpp
+    src/Album.cpp
+    src/Kolekcja.cpp
 )
 
 target_include_directories(kolekcja_lib
