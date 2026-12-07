@@ -19,6 +19,7 @@ public:
     Pozycja* znajdz(int id);
 
     std::size_t rozmiar() const;
+    std::vector<const Pozycja*> pobierzWszystkie() const;
 };
 
 #endif

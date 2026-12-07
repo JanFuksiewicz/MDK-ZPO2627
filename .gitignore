@@ -5,3 +5,6 @@ build/
 .vscode/
 task.json
 CMakeFiles/
+cmake-build-*/
+CMakeCache.txt
+Testing/

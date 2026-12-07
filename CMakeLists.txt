@@ -45,3 +45,33 @@ add_executable(MenedzerKolekcji
 target_link_libraries(MenedzerKolekcji
     PRIVATE kolekcja_lib
 )
+
+
+# Wygenerowano przez GPT-6, 2026-12-07 - dodanie testow jednostkowych przy uzyciu Google Test
+
+include(FetchContent)
+
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+)
+
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+
+add_executable(kolekcja_tests
+    tests/KolekcjaTest.cpp
+)
+
+target_link_libraries(kolekcja_tests
+    PRIVATE
+        kolekcja_lib
+        GTest::gtest_main
+)
+
+include(GoogleTest)
+
+gtest_discover_tests(kolekcja_tests)

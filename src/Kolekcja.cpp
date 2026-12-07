@@ -49,3 +49,14 @@ Pozycja* Kolekcja::znajdz(int id) {
 std::size_t Kolekcja::rozmiar() const {
     return pozycje.size();
 }
+
+std::vector<const Pozycja*> Kolekcja::pobierzWszystkie() const {
+    std::vector<const Pozycja*> wynik;
+    wynik.reserve(pozycje.size());
+
+    for (const auto& pozycja : pozycje) {
+        wynik.push_back(pozycja.get());
+    }
+
+    return wynik;
+}

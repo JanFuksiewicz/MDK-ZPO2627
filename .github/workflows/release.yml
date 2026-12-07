@@ -1,0 +1,43 @@
+
+# Wygenerowano przez GPT-6, 2026-12-07
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build
+
+      - name: Build project
+        run: cmake --build build --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Prepare release package
+        run: |
+          mkdir -p dist
+          cp build/MenedzerKolekcji dist/
+          cp README.md dist/
+          cd dist
+          zip -r ../MenedzerKolekcji-${GITHUB_REF_NAME}-linux-x64.zip .
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MenedzerKolekcji-${{ github.ref_name }}-linux-x64.zip
+          generate_release_notes: true
