@@ -1,5 +1,5 @@
 
- // Wygenerowano przez GPT-6, 2026-12-07
+// Wygenerowano przez GPT-6, 2026-12-07
 #include <gtest/gtest.h>
 
 #include "Pozycja.hpp"
@@ -8,9 +8,10 @@
 #include "Gra.hpp"
 #include "Album.hpp"
 
-#include <memory>
-#include <stdexcept>
 #include <string>
+#include <memory>
+#include <vector>
+#include <stdexcept>
 
 // Klasa pomocnicza do testowania abstrakcyjnej klasy Pozycja
 class TestowaPozycja : public Pozycja {
@@ -19,7 +20,7 @@ public:
         : Pozycja(id, tytul, rok) {}
 
     std::string opis() const override {
-        return getTitle();
+        return getTitle() + " (" + std::to_string(getRelease()) + ")";
     }
 
     std::string getTyp() const override {
@@ -27,7 +28,9 @@ public:
     }
 };
 
-// ==================== POZYCJA ====================
+// ==================================================
+// POZYCJA
+// ==================================================
 
 TEST(PozycjaTest, PoprawnieInicjalizujeDane) {
     TestowaPozycja p(1, "Test", 2020);
@@ -38,30 +41,26 @@ TEST(PozycjaTest, PoprawnieInicjalizujeDane) {
     EXPECT_FALSE(p.isWypozyczona());
 }
 
-TEST(PozycjaTest, OdrzucaNiepoprawneId) {
-    EXPECT_THROW(
-        TestowaPozycja(0, "Test", 2020),
-        std::invalid_argument
-    );
-
-    EXPECT_THROW(
-        TestowaPozycja(-1, "Test", 2020),
-        std::invalid_argument
-    );
+TEST(PozycjaTest, OdrzucaIdNiedodatnie) {
+    EXPECT_THROW(TestowaPozycja(0, "Test", 2020), std::invalid_argument);
+    EXPECT_THROW(TestowaPozycja(-1, "Test", 2020), std::invalid_argument);
 }
 
 TEST(PozycjaTest, OdrzucaPustyTytul) {
-    EXPECT_THROW(
-        TestowaPozycja(1, "", 2020),
-        std::invalid_argument
-    );
+    EXPECT_THROW(TestowaPozycja(1, "", 2020), std::invalid_argument);
 }
 
-TEST(PozycjaTest, OdrzucaNiepoprawnyRok) {
-    EXPECT_THROW(
-        TestowaPozycja(1, "Test", 0),
-        std::invalid_argument
-    );
+TEST(PozycjaTest, OdrzucaRokNiedodatni) {
+    EXPECT_THROW(TestowaPozycja(1, "Test", 0), std::invalid_argument);
+    EXPECT_THROW(TestowaPozycja(1, "Test", -1), std::invalid_argument);
+}
+
+TEST(PozycjaTest, AkceptujeDodatnieDaneGraniczne) {
+    TestowaPozycja p(1, "A", 1);
+
+    EXPECT_EQ(p.getId(), 1);
+    EXPECT_EQ(p.getTitle(), "A");
+    EXPECT_EQ(p.getRelease(), 1);
 }
 
 TEST(PozycjaTest, PoprawnieWypozyczaPozycje) {
@@ -74,13 +73,10 @@ TEST(PozycjaTest, PoprawnieWypozyczaPozycje) {
 
 TEST(PozycjaTest, NiePozwalaPonownieWypozyczyc) {
     TestowaPozycja p(1, "Test", 2020);
-
     p.wypozycz();
 
-    EXPECT_THROW(
-        p.wypozycz(),
-        std::invalid_argument
-    );
+    EXPECT_THROW(p.wypozycz(), std::invalid_argument);
+    EXPECT_TRUE(p.isWypozyczona());
 }
 
 TEST(PozycjaTest, PoprawnieZwracaPozycje) {
@@ -95,13 +91,23 @@ TEST(PozycjaTest, PoprawnieZwracaPozycje) {
 TEST(PozycjaTest, NiePozwalaZwrocicNiewypozyczonejPozycji) {
     TestowaPozycja p(1, "Test", 2020);
 
-    EXPECT_THROW(
-        p.zwroc(),
-        std::invalid_argument
-    );
+    EXPECT_THROW(p.zwroc(), std::invalid_argument);
+    EXPECT_FALSE(p.isWypozyczona());
 }
 
-// ==================== KSIAZKA ====================
+TEST(PozycjaTest, PozwalaPonownieWypozyczycPoZwrocie) {
+    TestowaPozycja p(1, "Test", 2020);
+
+    p.wypozycz();
+    p.zwroc();
+    p.wypozycz();
+
+    EXPECT_TRUE(p.isWypozyczona());
+}
+
+// ==================================================
+// KSIAZKA
+// ==================================================
 
 TEST(KsiazkaTest, PoprawnieInicjalizujeDane) {
     Ksiazka k(
@@ -123,22 +129,20 @@ TEST(KsiazkaTest, PoprawnieInicjalizujeDane) {
 TEST(KsiazkaTest, PoprawnieGenerujeOpis) {
     Ksiazka k(
         1, "Wiedzmin", 1993,
-        "Andrzej Sapkowski",
-        "978-83-000000-0-0",
-        320
+        "Andrzej Sapkowski", "ISBN", 320
     );
 
     EXPECT_EQ(k.opis(), "Wiedzmin (1993)");
 }
 
-// ==================== FILM ====================
+// ==================================================
+// FILM
+// ==================================================
 
 TEST(FilmTest, PoprawnieInicjalizujeDane) {
     Film f(
         1, "Matrix", 1999,
-        "Lana Wachowski",
-        "Sci-Fi",
-        "Blu-ray"
+        "Lana Wachowski", "Sci-Fi", "Blu-ray"
     );
 
     EXPECT_EQ(f.getId(), 1);
@@ -150,24 +154,29 @@ TEST(FilmTest, PoprawnieInicjalizujeDane) {
     EXPECT_EQ(f.getTyp(), "Film");
 }
 
-TEST(FilmTest, AkceptujePoprawneFormaty) {
-    const std::string formaty[] = {
-        "VCD", "DVD", "Blu-ray",
-        "Digital", "VHS", "Betamax"
+TEST(FilmTest, AkceptujeWszystkieDozwoloneFormaty) {
+    const std::vector<std::string> formaty = {
+        "VCD", "DVD", "Blu-ray", "Digital", "VHS", "Betamax"
     };
 
     for (const auto& format : formaty) {
         EXPECT_NO_THROW(
             Film(1, "Film", 2020, "Rezyser", "Drama", format)
-        );
+        ) << "Format: " << format;
     }
 }
 
-TEST(FilmTest, OdrzucaNiepoprawnyFormat) {
-    EXPECT_THROW(
-        Film(1, "Film", 2020, "Rezyser", "Drama", "MP4"),
-        std::invalid_argument
-    );
+TEST(FilmTest, OdrzucaNiedozwoloneFormaty) {
+    const std::vector<std::string> formaty = {
+        "MP4", "CD", "dvd", "", "BluRay"
+    };
+
+    for (const auto& format : formaty) {
+        EXPECT_THROW(
+            Film(1, "Film", 2020, "Rezyser", "Drama", format),
+            std::invalid_argument
+        ) << "Format: " << format;
+    }
 }
 
 TEST(FilmTest, PoprawnieGenerujeOpis) {
@@ -176,14 +185,15 @@ TEST(FilmTest, PoprawnieGenerujeOpis) {
     EXPECT_EQ(f.opis(), "Matrix (1999)");
 }
 
-// ==================== GRA ====================
+// ==================================================
+// GRA
+// ==================================================
 
 TEST(GraTest, PoprawnieInicjalizujeDane) {
     Gra g(
         1, "Wiedzmin 3", 2015,
-        "PC", "CD Projekt",
-        "RPG", true, 18,
-        "CD Projekt RED", "PAL"
+        "PC", "CD Projekt", "RPG",
+        true, 18, "CD Projekt RED", "PAL"
     );
 
     EXPECT_EQ(g.getId(), 1);
@@ -199,23 +209,23 @@ TEST(GraTest, PoprawnieInicjalizujeDane) {
     EXPECT_EQ(g.getTyp(), "Gra");
 }
 
-TEST(GraTest, PoprawnieObslugujeTrybMultiplayer) {
-    Gra g1(
-        1, "Gra 1", 2020, "PC", "Wydawca",
+TEST(GraTest, PoprawnieObslugujeMultiplayer) {
+    Gra graMP(
+        1, "Gra MP", 2020, "PC", "Wydawca",
         "RPG", true, 18, "Producent", "PAL"
     );
 
-    Gra g2(
-        2, "Gra 2", 2020, "PC", "Wydawca",
+    Gra graSingle(
+        2, "Gra Single", 2020, "PC", "Wydawca",
         "RPG", false, 12, "Producent", "PAL"
     );
 
-    EXPECT_TRUE(g1.getMP());
-    EXPECT_FALSE(g2.getMP());
+    EXPECT_TRUE(graMP.getMP());
+    EXPECT_FALSE(graSingle.getMP());
 }
 
-TEST(GraTest, AkceptujePoprawneRegiony) {
-    const std::string regiony[] = {
+TEST(GraTest, AkceptujeWszystkieDozwoloneRegiony) {
+    const std::vector<std::string> regiony = {
         "NTSC-J", "NTSC-U", "PAL"
     };
 
@@ -225,18 +235,24 @@ TEST(GraTest, AkceptujePoprawneRegiony) {
                 1, "Gra", 2020, "PC", "Wydawca",
                 "RPG", false, 12, "Producent", region
             )
-        );
+        ) << "Region: " << region;
     }
 }
 
-TEST(GraTest, OdrzucaNiepoprawnyRegion) {
-    EXPECT_THROW(
-        Gra(
-            1, "Gra", 2020, "PC", "Wydawca",
-            "RPG", false, 12, "Producent", "SECAM"
-        ),
-        std::invalid_argument
-    );
+TEST(GraTest, OdrzucaNiedozwoloneRegiony) {
+    const std::vector<std::string> regiony = {
+        "SECAM", "NTSC", "PAL-E", ""
+    };
+
+    for (const auto& region : regiony) {
+        EXPECT_THROW(
+            Gra(
+                1, "Gra", 2020, "PC", "Wydawca",
+                "RPG", false, 12, "Producent", region
+            ),
+            std::invalid_argument
+        ) << "Region: " << region;
+    }
 }
 
 TEST(GraTest, PoprawnieGenerujeOpis) {
@@ -248,13 +264,14 @@ TEST(GraTest, PoprawnieGenerujeOpis) {
     EXPECT_EQ(g.opis(), "Wiedzmin 3 (2015)");
 }
 
-// ==================== ALBUM ====================
+// ==================================================
+// ALBUM
+// ==================================================
 
 TEST(AlbumTest, PoprawnieInicjalizujeDane) {
     Album a(
-        1, "Thriller", 1982,
-        "CD", "Michael Jackson",
-        "Pop", "Epic Records"
+        1, "Thriller", 1982, "CD",
+        "Michael Jackson", "Pop", "Epic Records"
     );
 
     EXPECT_EQ(a.getId(), 1);
@@ -267,8 +284,8 @@ TEST(AlbumTest, PoprawnieInicjalizujeDane) {
     EXPECT_EQ(a.getTyp(), "Album");
 }
 
-TEST(AlbumTest, AkceptujePoprawneFormaty) {
-    const std::string formaty[] = {
+TEST(AlbumTest, AkceptujeWszystkieDozwoloneFormaty) {
+    const std::vector<std::string> formaty = {
         "LP", "CD", "Kaseta", "8-Track", "Digital"
     };
 
@@ -278,59 +295,59 @@ TEST(AlbumTest, AkceptujePoprawneFormaty) {
                 1, "Album", 2020, format,
                 "Autor", "Pop", "Wydawca"
             )
-        );
+        ) << "Format: " << format;
     }
 }
 
-TEST(AlbumTest, OdrzucaNiepoprawnyFormat) {
-    EXPECT_THROW(
-        Album(
-            1, "Album", 2020, "MP3",
-            "Autor", "Pop", "Wydawca"
-        ),
-        std::invalid_argument
-    );
+TEST(AlbumTest, OdrzucaNiedozwoloneFormaty) {
+    const std::vector<std::string> formaty = {
+        "MP3", "DVD", "Vinyl", ""
+    };
+
+    for (const auto& format : formaty) {
+        EXPECT_THROW(
+            Album(
+                1, "Album", 2020, format,
+                "Autor", "Pop", "Wydawca"
+            ),
+            std::invalid_argument
+        ) << "Format: " << format;
+    }
 }
 
 TEST(AlbumTest, PoprawnieGenerujeOpis) {
     Album a(
-        1, "Thriller", 1982,
-        "CD", "Michael Jackson", "Pop", "Epic Records"
+        1, "Thriller", 1982, "CD",
+        "Michael Jackson", "Pop", "Epic Records"
     );
 
     EXPECT_EQ(a.opis(), "Thriller (1982)");
 }
 
-// ==================== POLIMORFIZM ====================
+// ==================================================
+// POLIMORFIZM
+// ==================================================
 
-TEST(PolimorfizmTest, PoprawnieObslugujeRozneTypyPozycji) {
+TEST(PolimorfizmTest, PoprawnieObslugujeWszystkieTypyPozycji) {
     std::vector<std::unique_ptr<Pozycja>> pozycje;
 
-    pozycje.push_back(
-        std::make_unique<Ksiazka>(
-            1, "Wiedzmin", 1993, "Sapkowski", "ISBN", 320
-        )
-    );
+    pozycje.push_back(std::make_unique<Ksiazka>(
+        1, "Wiedzmin", 1993, "Sapkowski", "ISBN", 320
+    ));
 
-    pozycje.push_back(
-        std::make_unique<Film>(
-            2, "Matrix", 1999, "Wachowski", "Sci-Fi", "DVD"
-        )
-    );
+    pozycje.push_back(std::make_unique<Film>(
+        2, "Matrix", 1999, "Wachowski", "Sci-Fi", "DVD"
+    ));
 
-    pozycje.push_back(
-        std::make_unique<Gra>(
-            3, "Wiedzmin 3", 2015, "PC", "CD Projekt",
-            "RPG", true, 18, "CD Projekt RED", "PAL"
-        )
-    );
+    pozycje.push_back(std::make_unique<Gra>(
+        3, "Wiedzmin 3", 2015, "PC", "CD Projekt",
+        "RPG", true, 18, "CD Projekt RED", "PAL"
+    ));
 
-    pozycje.push_back(
-        std::make_unique<Album>(
-            4, "Thriller", 1982, "CD",
-            "Michael Jackson", "Pop", "Epic Records"
-        )
-    );
+    pozycje.push_back(std::make_unique<Album>(
+        4, "Thriller", 1982, "CD",
+        "Michael Jackson", "Pop", "Epic Records"
+    ));
 
     ASSERT_EQ(pozycje.size(), 4);
 
@@ -343,4 +360,16 @@ TEST(PolimorfizmTest, PoprawnieObslugujeRozneTypyPozycji) {
     EXPECT_EQ(pozycje[1]->opis(), "Matrix (1999)");
     EXPECT_EQ(pozycje[2]->opis(), "Wiedzmin 3 (2015)");
     EXPECT_EQ(pozycje[3]->opis(), "Thriller (1982)");
+}
+
+TEST(PolimorfizmTest, PoprawnieZmieniaStanPrzezWskaznikBazowy) {
+    std::unique_ptr<Pozycja> pozycja = std::make_unique<Ksiazka>(
+        1, "Wiedzmin", 1993, "Sapkowski", "ISBN", 320
+    );
+
+    pozycja->wypozycz();
+    EXPECT_TRUE(pozycja->isWypozyczona());
+
+    pozycja->zwroc();
+    EXPECT_FALSE(pozycja->isWypozyczona());
 }
