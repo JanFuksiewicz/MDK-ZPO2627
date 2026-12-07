@@ -64,6 +64,7 @@ enable_testing()
 
 add_executable(kolekcja_tests
     tests/KolekcjaTest.cpp
+    tests/PozycjeTest.cpp
 )
 
 target_link_libraries(kolekcja_tests
