@@ -1,13 +1,13 @@
 
-# Wygenerowano przez GPT-6, 2026-12-07
+# Wygenerowano przez GPT-6, 2026-12-10
 
 name: Release
 
 on:
   workflow_dispatch:
-  #push:
-  #  tags:
-  #    - "v*"
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: write
@@ -37,8 +37,15 @@ jobs:
           cd dist
           zip -r ../MenedzerKolekcji-${GITHUB_REF_NAME}-linux-x64.zip .
 
+      - name: Upload package as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MenedzerKolekcji-${{ github.ref_name }}-linux-x64
+          path: dist/*.zip
+
       - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: MenedzerKolekcji-${{ github.ref_name }}-linux-x64.zip
+          files: dist/*.zip
           generate_release_notes: true
