@@ -31,11 +31,11 @@ jobs:
 
       - name: Prepare release package
         run: |
-          mkdir -p dist
-          cp build/MenedzerKolekcji dist/
-          cp README.md dist/
-          cd dist
-          zip -r MenedzerKolekcji-${GITHUB_REF_NAME}-linux-x64.zip .
+          mkdir -p dist/package
+          cp build/MenedzerKolekcji dist/package/
+          cp README.md dist/package/
+          cd dist/package
+          zip -r ../MenedzerKolekcji-${GITHUB_REF_NAME}-linux-x64.zip .
 
       - name: Upload package as artifact
         uses: actions/upload-artifact@v4
