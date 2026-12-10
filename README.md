@@ -52,11 +52,13 @@ Do samodzielnej kompilacji projektu potrzebne są:
 - **Uruchomienie:**
 
     Windows:
+
         ```
         .\build\MenedzerKolekcji.exe
         ```
 
     Linux:
+    
         ```
         ./build/MenedzerKolekcji
         ```
