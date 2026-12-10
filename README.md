@@ -31,7 +31,7 @@ Do samodzielnej kompilacji projektu potrzebne są:
 
 ### 5. Kompilacja i uruchamianie:
 
-- **Pobranie repozytorium: **
+- **Pobranie repozytorium:**
     ```
     git clone https://github.com/JanFuksiewicz/MDK-ZPO2627.git
     cd MDK-ZPO2627
@@ -39,42 +39,52 @@ Do samodzielnej kompilacji projektu potrzebne są:
 
 - **Konfiguracja przez CMake:**
 
-    ```cmake -S . -B build```
+    ```
+    cmake -S . -B build
+    ```
 
 - **Kompilacja:**
 
-    ```cmake --build build --parallel```
+    ```
+    cmake --build build --parallel
+    ```
 
 - **Uruchomienie:**
 
     Windows:
-        ```.\build\MenedzerKolekcji.exe```
+        ```
+        .\build\MenedzerKolekcji.exe
+        ```
+
         (lub inna lokalizacja, zależna od użytego generatora CMake)
         
     Linux:
-        ```./build/MenedzerKolekcji```
+        ```
+        ./build/MenedzerKolekcji
+        ```
         
 ### 6. Testy jednostkowe:
 Projekt w celu przeprowadzenia testów jednostkowych wykorzystuje bibliotekę GoogleTest, która umożliwia automatyczne sprawdzenie poprawności działania klas.
-Testy obejmują:
-    -poprawność inicjalizacji i walidacji danych klasy Pozycja,
-    -wypożyczanie i zwracanie pozycji, w tym obsługa nieprawidłowych operacji,
-    -poprawność konstruktorów, getterów, opisów i typów klas Ksiazka, Film, Gra i Album,
-    -walidacja dozwolonych formatów filmów i albumów oraz regionów gier,
-    -polimorficzna obsługa różnych typów pozycji przez klasę bazową,
-    -dodawanie pozycji do kolekcji, w tym obsługa pustych wskaźników i duplikatów ID,
-    -wyszukiwanie pozycji po identyfikatorze, również dla nieistniejących elementów,
-    -usuwanie pozycji, w tym z uwzględnieniem nieistniejących identyfikatorów,
-    -pobieranie wszystkich pozycji i zachowanie kolejności dodawania,
-    -obsługa kolekcji zawierającej różne typy pozycji oraz niezależność ich stanów.
 
-- **Uruchomienie testów:**
+Testy obejmują:
+- poprawność inicjalizacji i walidacji danych klasy Pozycja,
+- wypożyczanie i zwracanie pozycji, w tym obsługa nieprawidłowych operacji,
+- poprawność konstruktorów, getterów, opisów i typów klas Ksiazka, Film, Gra i Album,
+- walidacja dozwolonych formatów filmów i albumów oraz regionów gier,
+- polimorficzna obsługa różnych typów pozycji przez klasę bazową,
+- dodawanie pozycji do kolekcji, w tym obsługa pustych wskaźników i duplikatów ID,
+- wyszukiwanie pozycji po identyfikatorze, również dla nieistniejących elementów,
+- usuwanie pozycji, w tym z uwzględnieniem nieistniejących identyfikatorów,
+- pobieranie wszystkich pozycji i zachowanie kolejności dodawania,
+- obsługa kolekcji zawierającej różne typy pozycji oraz niezależność ich stanów.
+
+**Uruchomienie testów:**
+
 Po kompilacji opisanej w punkcie 5 należy wykonać komendę:
     ```ctest --test-dir build/ --output-on-failure```
 
-### 7. Mapa koncepcji OOP:
 
-## 7. Mapa koncepcji obiektowych
+## 7. Mapa koncepcji OOP:
 
 | Koncepcja | Klasy i pliki | Uzasadnienie |
 |---|---|---|
@@ -179,7 +189,7 @@ classDiagram
 
 ### 9. Rejestr wykorzystania LLM:
 GPT-6:
-    - CMakeLists.txt - 19.11.2026
-    - szkielet main.cpp (src/main.cpp)- 03.12.2026
-    - testy jednostkowe (tests/KolekcjaTest.cpp tests/PozycjeTest.cpp)- 07.12.2026
-    - pipeline'y (.github/workflows/build.yml .github/workflows/release.yml)- 07.12.2026
+- CMakeLists.txt - 19.11.2026
+- szkielet main.cpp (src/main.cpp)- 03.12.2026
+- testy jednostkowe (tests/KolekcjaTest.cpp tests/PozycjeTest.cpp)- 07.12.2026
+- pipeline'y (.github/workflows/build.yml .github/workflows/release.yml)- 07.12.2026
