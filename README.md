@@ -56,8 +56,6 @@ Do samodzielnej kompilacji projektu potrzebne są:
         .\build\MenedzerKolekcji.exe
         ```
 
-        (lub inna lokalizacja, zależna od użytego generatora CMake)
-        
     Linux:
         ```
         ./build/MenedzerKolekcji
